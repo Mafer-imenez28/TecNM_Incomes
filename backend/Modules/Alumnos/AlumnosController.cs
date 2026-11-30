@@ -102,7 +102,7 @@ public sealed class AlumnosController(AlumnosService alumnosService) : Controlle
     {
         try
         {
-            var user = User.FindFirst("name")?.Value ?? User.Identity?.Name ?? "cajero1";
+            var user = User.FindFirst("name")?.Value ?? User.Identity?.Name ?? "default";
             var resultado = await alumnosService.CambiarMatriculaAsync(matricula, req, user, cancellationToken);
             return Ok(resultado);
         }

@@ -283,10 +283,10 @@ public sealed class RecibosController(RecibosService recibosService) : Controlle
     {
         var usuario = User.FindFirst("name")?.Value
             ?? User.Identity?.Name
-            ?? "cajero1";
+            ?? "default";
 
         var nombre = User.FindFirst("fullName")?.Value
-            ?? "Cajero Turno Matutino";
+            ?? "Usuario Institucional";
 
         return (usuario, nombre);
     }

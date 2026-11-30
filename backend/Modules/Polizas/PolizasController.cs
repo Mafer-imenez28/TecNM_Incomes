@@ -70,7 +70,7 @@ public sealed class PolizasController(PolizasService polizasService) : Controlle
         [FromBody] CierrePolizaRequestDTO request,
         CancellationToken cancellationToken)
     {
-        var user = User.FindFirst("name")?.Value ?? User.Identity?.Name ?? "cajero1";
+        var user = User.FindFirst("name")?.Value ?? User.Identity?.Name ?? "default";
         var resultado = await polizasService.CerrarPolizaDiariaAsync(request, user, cancellationToken);
         return Ok(resultado);
     }

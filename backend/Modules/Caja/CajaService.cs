@@ -385,8 +385,7 @@ public sealed class CajaService(
             return
             [
                 new(Guid.Parse("10000000-0000-4000-8000-000000000001"), "admin", "Administrador General", "admin@tecnm.local", "Admin", true),
-                new(Guid.Parse("10000000-0000-4000-8000-000000000002"), "cajero1", "Cajero Turno Matutino", "cajero1@tecnm.local", "Cajero", true),
-                new(Guid.Parse("10000000-0000-4000-8000-000000000003"), "cajero2", "Cajero Turno Nocturno", "cajero2@tecnm.local", "Cajero", true),
+                new(Guid.Parse("10000000-0000-4000-8000-000000000002"), "default", "Usuario Institucional", "default@tecnm.local", "Default", true),
             ];
         }
     }

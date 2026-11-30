@@ -166,7 +166,7 @@ public sealed class CajaController(CajaService cajaService) : ControllerBase
     {
         var usuario = User.FindFirst("name")?.Value
             ?? User.Identity?.Name
-            ?? "cajero1";
+            ?? "default";
 
         var nombre = User.FindFirst("fullName")?.Value
             ?? "Cajero Turno Matutino";

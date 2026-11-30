@@ -78,9 +78,8 @@ public sealed class DashboardController(DashboardService dashboardService) : Con
             ? claimName
             : resolvedUser switch
             {
-                "cajero1" => "Cajero Turno Matutino",
-                "cajero2" => "Cajero Turno Nocturno",
-                _ => "Administrador General"
+                "admin" => "Administrador General",
+                _ => "Usuario Institucional"
             };
 
         return (resolvedUser, resolvedName, resolvedRole);

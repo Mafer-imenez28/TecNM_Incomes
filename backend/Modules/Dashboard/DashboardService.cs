@@ -196,9 +196,11 @@ public sealed class DashboardService(
         var baseQuery = dbContext.Recibos.AsNoTracking();
 
         if (string.Equals(role, "Admin", StringComparison.OrdinalIgnoreCase)
-            || string.Equals(role, "Auditor", StringComparison.OrdinalIgnoreCase))
+            || string.Equals(role, "Auditor", StringComparison.OrdinalIgnoreCase)
+            || string.Equals(role, "Default", StringComparison.OrdinalIgnoreCase)
+            || string.Equals(username, "default", StringComparison.OrdinalIgnoreCase))
         {
-            return (baseQuery, "Vista Global (Administrador)");
+            return (baseQuery, "Vista Global (Institucional)");
         }
 
         if (string.Equals(role, "Cajero", StringComparison.OrdinalIgnoreCase))
