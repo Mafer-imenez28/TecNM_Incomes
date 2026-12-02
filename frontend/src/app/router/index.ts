@@ -54,6 +54,7 @@ function extractFederatedToken(to: { query: Record<string, unknown>; hash: strin
 
 router.beforeEach(async (to) => {
   // 1a. Capture incoming authorization code from TecNM_LoginControl (e.g. /?code=...&state=...)
+  let ssoError: string | null = null
   const incomingCode = typeof to.query.code === 'string' && to.query.code.trim().length > 0
     ? to.query.code.trim()
     : null
@@ -70,9 +71,10 @@ router.beforeEach(async (to) => {
         query: cleanedQuery,
         replace: true,
       }
-    } catch (err) {
-      console.error('[SSO] Error en exchangeAuthorizationCode/token:', err)
+    } catch (err: any) {
+      console.error('[SSO] Error en exchangeAuthorizationCode:', err)
       clearSessionMarker()
+      ssoError = err?.response?.data?.message || err?.message || 'Error desconocido al canjear code.'
     }
   }
 
@@ -105,29 +107,15 @@ router.beforeEach(async (to) => {
     return { path: '/dashboard' }
   }
 
-  // 3. Unauthenticated users are delegated to TecNM_LoginControl
+  // 3. Unauthenticated users go to federated view (no auto-redirect so errors stay visible)
   if (to.matched.some((record) => record.meta.requiresAuth) && !isAuthenticated) {
     clearSessionMarker()
-
-    const envRemoteUrl = import.meta.env.VITE_LOGIN_CONTROL_URL
-    if (envRemoteUrl) {
-      window.location.replace(envRemoteUrl)
-      return false
-    }
-
-    try {
-      const cfg = await getAuthConfig()
-      if (cfg.remoteLoginUrl) {
-        window.location.replace(cfg.remoteLoginUrl)
-        return false
-      }
-    } catch {
-      // Fallback to federated redirect view
-    }
-
     return {
       name: 'login',
-      query: { redirect: to.fullPath },
+      query: {
+        redirect: to.fullPath,
+        ...(ssoError ? { ssoError } : {}),
+      },
     }
   }
 

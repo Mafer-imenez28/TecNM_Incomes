@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
+import { useRoute } from 'vue-router'
 import { getAuthConfig } from '../api/authApi'
 
+const route = useRoute()
 const remoteUrl = ref(import.meta.env.VITE_LOGIN_CONTROL_URL || '')
 const checking = ref(true)
 const errorMsg = ref('')
@@ -13,9 +15,8 @@ onMounted(async () => {
       remoteUrl.value = cfg.remoteLoginUrl || ''
     }
 
-    if (remoteUrl.value) {
-      window.location.replace(remoteUrl.value)
-      return
+    if (typeof route.query.ssoError === 'string' && route.query.ssoError) {
+      errorMsg.value = route.query.ssoError
     }
   } catch {
     errorMsg.value = 'No se pudo consultar la configuración de TecNM_LoginControl.'
