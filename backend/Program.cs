@@ -174,6 +174,13 @@ app.UseSwaggerUI(options =>
 app.UseCors(FrontendCors);
 app.UseAuthentication();
 app.UseAuthorization();
+
+var wwwrootPath = Path.Combine(app.Environment.ContentRootPath, "wwwroot");
+if (Directory.Exists(wwwrootPath))
+{
+    app.UseDefaultFiles();
+    app.UseStaticFiles();
+}
 app.MapGet("/", () => Results.Ok(new
 {
     sistema = "Sistema de Control de Caja Universitaria - TecNM Campus Monclova",
@@ -197,6 +204,11 @@ app.MapGet("/", () => Results.Ok(new
 app.MapGet("/api/health", () => Results.Ok(new { status = "ok" })).AllowAnonymous();
 app.MapControllers();
 app.MapHub<IncomesHub>("/hubs/incomes");
+
+if (Directory.Exists(wwwrootPath))
+{
+    app.MapFallbackToFile("index.html");
+}
 
 app.Run();
 

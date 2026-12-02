@@ -23,6 +23,23 @@ public sealed class AuthController(
         => Ok(authService.GetPublicConfig());
 
     /// <summary>
+    /// Redirects unauthenticated users to the configured TecNM_LoginControl remote login URL
+    /// (or to the frontend /remote-login handler).
+    /// </summary>
+    [AllowAnonymous]
+    [HttpGet("remote-login")]
+    [HttpGet("remove-login")]
+    public IActionResult RemoteLogin()
+    {
+        if (!string.IsNullOrWhiteSpace(loginControlSettings.RemoteLoginUrl))
+        {
+            return Redirect(loginControlSettings.RemoteLoginUrl);
+        }
+
+        return Redirect("/remote-login");
+    }
+
+    /// <summary>
     /// Exchanges a federated token issued by TecNM_LoginControl for an HttpOnly session cookie.
     /// </summary>
     [AllowAnonymous]
