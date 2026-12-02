@@ -18,17 +18,17 @@ services:
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
       - ASPNETCORE_URLS=http://+:8080
-      - ConnectionStrings__DefaultConnection=Host=host.docker.internal;Port=5432;Database=cajadb;Username=postgres;Password=postgrespassword123
-      - Jwt__SecretKey=TecNM_Monclova_SuperSecretKey_2026_Min32Bytes!
+      - ConnectionStrings__DefaultConnection=${DB_CONNECTION_STRING:-Host=host.docker.internal;Port=5432;Database=TecNM_Incomes;Username=TecNM_Incomes;Password=REPLACE_ME}
+      - Jwt__SecretKey=${JWT_SECRET_KEY:-TecNM_Monclova_SuperSecretKey_2026_Min32Bytes!}
       - Jwt__Issuer=TecNM.Api
       - Jwt__Audience=TecNM.Frontend
       - Jwt__LifetimeHours=8
-      - Cors__AllowedOrigin=http://localhost:6030
-      - LoginControl__ApiKey=tecnm_incomes_live_key_9f8a7b6c5d4e3f2a1b0c9d8e7f6a5b4c3d2e1f0a9b8c7d6e
+      - Cors__AllowedOrigin=${CORS_ALLOWED_ORIGIN:-http://localhost:6030}
+      - LoginControl__ApiKey=${LOGINCONTROL_API_KEY:-REPLACE_ME}
       - LoginControl__DashboardPath=/dashboard
-      - LoginControl__RemoteLoginUrl=
-      - LoginControl__ValidateUrl=
-      - ExternalServices__ControlEscolarUrl=
+      - LoginControl__RemoteLoginUrl=${LOGINCONTROL_REMOTE_LOGIN_URL:-}
+      - LoginControl__ValidateUrl=${LOGINCONTROL_VALIDATE_URL:-}
+      - ExternalServices__ControlEscolarUrl=${CONTROL_ESCOLAR_URL:-}
     ports:
       - "6040:8080"
     networks:
