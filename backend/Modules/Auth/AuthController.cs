@@ -62,6 +62,24 @@ public sealed class AuthController(
     /// Server-to-server handshake endpoint for TecNM_LoginControl authenticated with X-Api-Key.
     /// Returns a signed token and the target Dashboard path (/dashboard).
     /// </summary>
+    public sealed record FederatedCodeRequest(string? Code, string? State);
+
+    [AllowAnonymous]
+    [HttpPost("federated/exchange-code")]
+    public async Task<ActionResult<UserResponse>> ExchangeAuthorizationCode(
+        [FromBody] FederatedCodeRequest? request,
+        CancellationToken cancellationToken)
+    {
+        var session = await authService.ExchangeAuthorizationCodeAsync(request?.Code, cancellationToken);
+        if (session is null)
+        {
+            return Unauthorized(new { message = "Código de autorización inválido o expirado." });
+        }
+
+        AppendSessionCookies(session);
+        return Ok(session.User);
+    }
+
     [AllowAnonymous]
     [HttpPost("federated/handshake")]
     public async Task<ActionResult<FederatedHandshakeResponse>> FederatedHandshake(

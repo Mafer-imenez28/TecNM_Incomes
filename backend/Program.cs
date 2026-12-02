@@ -66,7 +66,9 @@ var loginControlSettings = new LoginControlSettings(
     ApiKey: configuration["LoginControl:ApiKey"] ?? "tecnm_incomes_live_key_9f8a7b6c5d4e3f2a1b0c9d8e7f6a5b4c3d2e1f0a9b8c7d6e",
     RemoteLoginUrl: configuration["LoginControl:RemoteLoginUrl"] ?? string.Empty,
     ValidateUrl: configuration["LoginControl:ValidateUrl"] ?? string.Empty,
-    DashboardPath: configuration["LoginControl:DashboardPath"] ?? "/dashboard");
+    DashboardPath: configuration["LoginControl:DashboardPath"] ?? "/dashboard",
+    ModuleId: Guid.TryParse(configuration["LoginControl:ModuleId"], out var parsedModuleId) ? parsedModuleId : Guid.Empty,
+    ExchangeUrl: configuration["LoginControl:ExchangeUrl"] ?? string.Empty);
 
 // Presentation Layer (REST Controllers, OpenAPI/Swagger, SignalR Hub)
 builder.Services.AddControllers();
@@ -86,7 +88,18 @@ builder.Services.AddSwaggerGen(options =>
 builder.Services.AddDbContext<TecNMDbContext>(options => options.UseNpgsql(connectionString));
 
 // Business Logic & External Services Layer
-builder.Services.AddHttpClient("LoginControl");
+builder.Services.AddHttpClient("LoginControl")
+    .ConfigurePrimaryHttpMessageHandler(() =>
+    {
+        var handler = new HttpClientHandler();
+        if (builder.Environment.IsDevelopment()
+            || string.Equals(configuration["LoginControl:AcceptSelfSignedCert"], "true", StringComparison.OrdinalIgnoreCase))
+        {
+            handler.ServerCertificateCustomValidationCallback =
+                HttpClientHandler.DangerousAcceptAnyServerCertificateValidator;
+        }
+        return handler;
+    });
 builder.Services.AddHttpClient<InterdepartmentalClient>();
 builder.Services.AddSingleton(loginControlSettings);
 builder.Services.AddScoped<AuthService>();

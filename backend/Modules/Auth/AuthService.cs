@@ -19,7 +19,9 @@ public sealed record LoginControlSettings(
     string ApiKey,
     string RemoteLoginUrl,
     string ValidateUrl,
-    string DashboardPath);
+    string DashboardPath,
+    Guid ModuleId = default,
+    string ExchangeUrl = "");
 
 /// <summary>
 /// Federated identity service integrated with TecNM_LoginControl.
@@ -92,6 +94,62 @@ public sealed class AuthService(
     /// Server-to-server handshake used when TecNM_LoginControl posts authenticated user info
     /// with X-Api-Key and redirects the browser to /dashboard?token=...
     /// </summary>
+    public async Task<AuthSession?> ExchangeAuthorizationCodeAsync(
+        string? rawCode,
+        CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrWhiteSpace(rawCode)
+            || string.IsNullOrWhiteSpace(loginControlSettings.ExchangeUrl)
+            || loginControlSettings.ModuleId == Guid.Empty)
+        {
+            return null;
+        }
+
+        try
+        {
+            var client = httpClientFactory.CreateClient("LoginControl");
+            using var message = new HttpRequestMessage(HttpMethod.Post, loginControlSettings.ExchangeUrl);
+            message.Headers.Authorization =
+                new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", loginControlSettings.ApiKey);
+            message.Content = JsonContent.Create(new
+            {
+                moduleId = loginControlSettings.ModuleId,
+                code = rawCode.Trim()
+            });
+
+            using var response = await client.SendAsync(message, cancellationToken);
+            if (!response.IsSuccessStatusCode)
+            {
+                return null;
+            }
+
+            var payload = await response.Content.ReadFromJsonAsync<LoginControlExchangePayload>(cancellationToken);
+            if (payload?.User is null)
+            {
+                return null;
+            }
+
+            var email = !string.IsNullOrWhiteSpace(payload.User.MicrosoftEmail)
+                ? payload.User.MicrosoftEmail.Trim()
+                : !string.IsNullOrWhiteSpace(payload.User.GoogleEmail)
+                    ? payload.User.GoogleEmail.Trim()
+                    : $"{payload.User.Id}@tecnm.mx";
+
+            var username = email.Contains('@') ? email.Split('@')[0] : email;
+            var fullName = string.Join(
+                ' ',
+                new[] { payload.User.FirstNames, payload.User.PaternalLastName, payload.User.MaternalLastName }
+                    .Where(s => !string.IsNullOrWhiteSpace(s))
+                    .Select(s => s!.Trim()));
+
+            return await BuildSessionAsync(username, fullName, email, role: null, cancellationToken);
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
     public async Task<AuthSession?> CreateHandshakeSessionAsync(
         FederatedHandshakeRequest request,
         CancellationToken cancellationToken)
@@ -274,4 +332,6 @@ public sealed class AuthService(
 
     private sealed record FederatedClaims(string Username, string? Name, string? Email, string? Role);
     private sealed record RemoteValidatePayload(bool? Valid, string? Username, string? Name, string? Email, string? Role);
+    private sealed record LoginControlExchangePayload(LoginControlUserPayload? User);
+    private sealed record LoginControlUserPayload(Guid Id, string FirstNames, string PaternalLastName, string? MaternalLastName, string? GoogleEmail, string? MicrosoftEmail);
 }

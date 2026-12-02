@@ -28,6 +28,8 @@ services:
       - LoginControl__DashboardPath=/dashboard
       - LoginControl__RemoteLoginUrl=${LOGINCONTROL_REMOTE_LOGIN_URL:-}
       - LoginControl__ValidateUrl=${LOGINCONTROL_VALIDATE_URL:-}
+      - LoginControl__ModuleId=${LOGINCONTROL_MODULE_ID:-}
+      - LoginControl__ExchangeUrl=${LOGINCONTROL_EXCHANGE_URL:-}
       - ExternalServices__ControlEscolarUrl=${CONTROL_ESCOLAR_URL:-}
     ports:
       - "6040:8080"

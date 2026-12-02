@@ -12,6 +12,11 @@ export async function getAuthConfig(): Promise<AuthConfigResponse> {
   return data
 }
 
+export async function exchangeAuthorizationCode(code: string, state?: string): Promise<UserResponse> {
+  const { data } = await http.post<UserResponse>('/auth/federated/exchange-code', { code, state })
+  return data
+}
+
 export async function exchangeFederatedToken(token: string): Promise<UserResponse> {
   const { data } = await http.post<UserResponse>('/auth/federated/exchange', { token })
   return data

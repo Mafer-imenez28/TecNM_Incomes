@@ -1,6 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
 
-import { authRoutes, authenticatedAuthRoutes, exchangeFederatedToken, getAuthConfig } from '../../modules/auth'
+import { authRoutes, authenticatedAuthRoutes, exchangeAuthorizationCode, exchangeFederatedToken, getAuthConfig } from '../../modules/auth'
 import { cajaRoutes } from '../../modules/caja'
 import { catalogosRoutes } from '../../modules/catalogos'
 import {
@@ -53,7 +53,30 @@ function extractFederatedToken(to: { query: Record<string, unknown>; hash: strin
 }
 
 router.beforeEach(async (to) => {
-  // 1. Capture incoming federated token from TecNM_LoginControl (e.g. /dashboard?token=...)
+  // 1a. Capture incoming authorization code from TecNM_LoginControl (e.g. /?code=...&state=...)
+  const incomingCode = typeof to.query.code === 'string' && to.query.code.trim().length > 0
+    ? to.query.code.trim()
+    : null
+  if (incomingCode) {
+    try {
+      const incomingState = typeof to.query.state === 'string' ? to.query.state : undefined
+      await exchangeAuthorizationCode(incomingCode, incomingState)
+      const cleanedQuery = { ...to.query }
+      delete cleanedQuery.code
+      delete cleanedQuery.state
+
+      return {
+        path: to.path === '/' || to.name === 'login' ? '/dashboard' : to.path,
+        query: cleanedQuery,
+        replace: true,
+      }
+    } catch (err) {
+      console.error('[SSO] Error en exchangeAuthorizationCode/token:', err)
+      clearSessionMarker()
+    }
+  }
+
+  // 1b. Capture incoming federated token from TecNM_LoginControl (e.g. /dashboard?token=...)
   const incomingToken = extractFederatedToken(to)
   if (incomingToken) {
     try {
@@ -69,7 +92,8 @@ router.beforeEach(async (to) => {
         query: cleanedQuery,
         replace: true,
       }
-    } catch {
+    } catch (err) {
+      console.error('[SSO] Error en exchangeAuthorizationCode/token:', err)
       clearSessionMarker()
     }
   }
