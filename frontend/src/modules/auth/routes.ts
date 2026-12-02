@@ -2,8 +2,8 @@ import type { RouteRecordRaw } from 'vue-router'
 
 export const authRoutes: RouteRecordRaw[] = [
   {
-    path: '/federated-auth',
-    alias: ['/login'],
+    path: '/remote-login',
+    alias: ['/remove-login', '/federated-auth', '/login'],
     name: 'login',
     component: () => import('./views/FederatedRedirectView.vue'),
   },
